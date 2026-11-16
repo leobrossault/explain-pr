@@ -32,11 +32,14 @@ conversation is where the intent lives, and it is the one thing the diff cannot 
 /explain-pr:explain-pr preview main   # force the base branch
 ```
 
-What lands in the draft: the intent in a few lines, a reading order as deep links into
-Files changed, the risky areas versus the mechanical ones, a decision log that separates
-what the requirement imposed from what the agent decided on its own, a Mermaid diagram
-when a flow crosses several files, and 3 to 8 comments on the key lines explaining why
-they are the way they are.
+What lands in the draft depends on the PR's size and kind, and a section with nothing
+real to say is left out. A feature gets the intent in a few lines, a reading order as deep
+links into Files changed, the risky areas versus the mechanical ones, the choices the agent
+made unprompted ("X rather than Y: why"), what was and was not checked, and a Mermaid
+diagram when a flow crosses several files. A fix gets symptom, cause and fix; a small PR,
+just the intent and what was checked; a tooling PR, the commands to see it work locally.
+Then 2 to 8 comments on the key lines explaining why they are the way they are, never
+repeated in the description.
 
 Every link and every cited line is checked against the diff before anything is dropped.
 

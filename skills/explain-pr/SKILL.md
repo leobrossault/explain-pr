@@ -1,6 +1,6 @@
 ---
 name: explain-pr
-description: Writes the story of a pull request for its reviewer (intent, a reading order as deep links into Files changed, risky areas and mechanical changes, a decision log, a Mermaid diagram when it earns its place) plus an author's review of 3 to 8 comments on the key lines. Every link and every line is checked against the diff. Previewed inside GitHub as a review draft only the author can see; published only after explicit agreement. Run it at the end of a dev session, in the conversation that wrote the code.
+description: Writes the story of a pull request for its reviewer, shaped by the PR's size and kind (intent, a reading order as deep links into Files changed, risky areas and mechanical changes, the agent's unprompted choices to challenge, what was and was not checked, a Mermaid diagram when it earns its place; a fix gets symptom, cause and fix instead) plus an author's review of 2 to 8 comments on the key lines. Every link and every line is checked against the diff. Previewed inside GitHub as a review draft only the author can see; published only after explicit agreement. Run it at the end of a dev session, in the conversation that wrote the code.
 argument-hint: "[preview|publish|auto] [base-branch]"
 ---
 
@@ -116,20 +116,46 @@ hunk list on the rest.
   it exists nowhere in the code.
 - **No conversation** (skill run cold, a test, another session): fall back on the diff,
   the commit messages and any existing PR description. Say so at the top of the preview
-  ("Context reconstructed from the diff and the commits, without the dev conversation")
-  and, in the decision log, file everything not attested by a commit, the PR or a code
-  comment under "inferred from the code". Never invent a dropped option.
+  ("Context reconstructed from the diff and the commits, without the dev conversation"),
+  leave out the "To challenge" section, and limit "Checked" to what the commits or the PR
+  attest. Never invent a dropped option or a test that was run.
 
 ## 3. Write the description
 
-In English, direct tone, short sentences, no superlatives. Template:
+In English, direct tone, short sentences, no superlatives.
+
+**Pick the shape first**, from the size and the kind of the PR, then write only the
+sections that shape uses. A section with nothing real to say is dropped, never padded:
+filler costs the reviewer more than a missing section. There are no minimum counts.
+
+- **Size**: a PR is *small* when it touches about 3 files or 150 lines of logic or fewer
+  (lockfiles, docs, stories, snapshots and generated files not counted).
+- **Kind**: the Conventional Commits type of the PR title or of its commits; failing
+  that, read it from the diff.
+
+| PR | Sections |
+|---|---|
+| Small, any kind | Intent, Checked. No reading order, no diagram: the line comments carry the rest |
+| `fix` | Symptom, Cause, Fix, Checked; Where to look and To challenge only if they have content |
+| `feat`, `refactor`, `perf` | Intent, Reading order, Where to look, To challenge, Checked, Diagram if it earns it |
+| `chore`, `ci`, `build`, tooling, dependencies | Intent (what changes for the developer), Where to look, Check it locally, To challenge |
+| `docs` only | Intent, then the mechanical changes |
+
+All the sections, in their order:
 
 ````markdown
 <!-- explain-pr:start -->
 ## Intent
 
-3-4 lines: the need, what the PR changes for the end user or the developer, and the
-limit of what it covers.
+2-4 lines: the need, what the PR changes for the end user or the developer (the effect
+first, the code after), and the limit of what it covers.
+
+## Symptom
+## Cause
+## Fix
+
+(`fix` shape, instead of Intent and Reading order.) Symptom: what the user saw, and when.
+Cause: the actual mechanism, with a link to the faulty line. Fix: what changes, with a link.
 
 ## Reading order
 
@@ -144,12 +170,20 @@ limit of what it covers.
 **Mechanical changes** — skim these:
 - `glob/or/files`: the nature of the change (rename, move, stories, lockfile, docs).
 
-## Decision log
+## To challenge
 
-| Decision | Origin | Where |
-|---|---|---|
-| … | came from the requirement | [link](…) |
-| … | the agent's call | [link](…) |
+- **X rather than Y** ([where](link)): why Y was dropped.
+
+## Checked
+
+- What was run or tried, and where (tests, device, simulator, browser, CI).
+- **Not checked**: what was not tried (a platform, a path, a real device).
+
+## Check it locally
+
+```bash
+command that shows the change working
+```
 
 ## Diagram
 
@@ -162,22 +196,32 @@ sequenceDiagram
 
 Content rules:
 
-- **Reading order**: 4 to 8 steps, from the core outwards (types and contracts → logic
+- **Reading order**: 3 to 8 steps, from the core outwards (types and contracts → logic
   → wiring → UI → tests). Each step is a deep link, preferably to an **added** line
   (`+` in `check.py map`), on the line that gives the file its meaning (signature,
   entry point, key condition), not on the first line of the hunk.
-- **Risky areas**: only what genuinely deserves attention; 2 to 5 entries. Each one
-  names the concrete risk, not "worth checking".
+- **Risky areas**: only what genuinely deserves attention, at most 5. Each one names the
+  concrete risk, not "worth checking". None is a valid answer.
 - **Mechanical changes**: globs or paths with no link. This is the only place a bullet
   may not point at a line.
-- **Decision log**: 4 to 8 rows. Origin ∈ "came from the requirement" (asked for or
-  imposed by the user, the ticket, the mockup, a stated technical constraint) / "the
-  agent's call" (a trade-off taken unprompted; this is what the reviewer must
-  challenge) / "inferred from the code" (no-conversation mode only). Name the dropped
-  option when it is known.
+- **To challenge**: the choices the agent made **without being asked**, for which an
+  alternative was considered and dropped (or an obvious one exists that the reviewer will
+  think of). Always the form "X rather than Y: why Y was dropped". 0 to 4 entries; with
+  none, the section goes. Never here: what the user asked for (that is the Intent), a
+  description of what the code does, a choice with no alternative. In no-conversation
+  mode the dropped options are unknown: no such section, never invent one.
+- **Checked**: from the conversation, what was actually run or tried and where: commands,
+  test suites, devices, measurements. "Not checked" names what was not, plainly. In
+  no-conversation mode, only what the commits or the PR description attest. If the
+  existing PR description already has such a section, skip this one.
+- **Check it locally**: one to three commands a reviewer can paste to see the change
+  work. Only for tooling, CI and dependency PRs.
 - **Mermaid diagram**: only if a flow crosses several files, or if the order of events
   matters (loading, navigation, state). Otherwise, no such section. No diagram that
   restates the file list.
+- **One fact, one place.** A "why" that fits on one line goes in a line comment (§ 4), not
+  in the description. The description keeps what spans several files or has no single
+  line, and may link to the commented line instead of repeating it.
 - Build every link with `anchor.sh`, never by hand.
 - Do not restate the exhaustive list of changes: the PR already shows it.
 
@@ -187,9 +231,9 @@ existing description, or **replaced** if it is already there (skill re-run).
 
 ## 4. Write the author's review
 
-3 to 8 comments on the key lines, each explaining the **why** (a constraint, a bug
-avoided, an alternative dropped, an invariant to preserve), never the what that the
-code already states. One or two sentences, in English. `review.json` format:
+2 to 8 comments on the key lines (2 or 3 for a small PR), each explaining the **why** (a
+constraint, a bug avoided, an alternative dropped, an invariant to preserve), never the
+what that the code already states. One or two sentences, in English. `review.json` format:
 
 ```json
 {
@@ -203,8 +247,8 @@ code already states. One or two sentences, in English. `review.json` format:
 }
 ```
 
-A comment does not repeat an entry from the description: it extends it onto the exact
-line.
+A comment and the description never say the same thing: a one-line "why" lives in the
+comment only (§ 3, "One fact, one place").
 
 ## 5. Check
 
@@ -218,8 +262,10 @@ python3 <plugin-dir>/scripts/check.py check \
   going any further.
 - Re-read every `ok` line: the code shown on the right must match what the text claims.
   Otherwise move the link to the right line, or rephrase.
-- A **WARNING** about a "bullet with no link" in the risky areas or the decision log:
-  add the link, or rephrase it as intent, or drop it.
+- A **WARNING** about a "bullet with no link" in the risky areas or "To challenge": add
+  the link, or rephrase it as intent, or drop it.
+- Before dropping the draft, re-read the story once as the reviewer: cut any section or
+  entry that only paraphrases the code, the intent or a line comment.
 - Eyeball the Mermaid (simple syntax, short labels quoted when they contain
   punctuation).
 

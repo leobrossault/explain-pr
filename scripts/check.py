@@ -35,7 +35,7 @@ ANY_DIFF_LINK_RE = re.compile(r"/files#diff-[^\s)\]>\"']*")
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 # Sections (titres ou lignes en gras) où chaque puce doit pointer vers du code ; les
 # zones mécaniques peuvent se contenter de globs.
-CITED_SECTIONS = re.compile(r"risque|journal|décision|decision", re.I)
+CITED_SECTIONS = re.compile(r"risk|risque|challeng", re.I)
 
 
 def git(*args):
