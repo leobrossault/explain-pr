@@ -42,6 +42,7 @@ pr=$(gh pr view --json number,state,url -q 'select(.state == "OPEN") | "\(.numbe
 number=${pr%% *}
 epr_bot_pr "$number" && exit 0
 mode=$(epr_mode)
+[[ "$mode" == light ]] && epr_story_published "$number" && exit 0
 
 # CLAUDE_PLUGIN_ROOT is exported to hook processes but NOT to a skill's own Bash calls,
 # so hand the resolved scripts directory to the skill rather than making it look.

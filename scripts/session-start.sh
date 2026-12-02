@@ -27,6 +27,7 @@ number=${pr%% *}
 head=${pr##* }
 epr_bot_pr "$number" && exit 0
 mode=$(epr_mode)
+[[ "$mode" == light ]] && epr_story_published "$number" && exit 0
 
 slug=$(epr_repo_slug)
 epr_head_done "$slug" "$head" && exit 0

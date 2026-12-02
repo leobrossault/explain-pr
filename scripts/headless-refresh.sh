@@ -34,6 +34,10 @@ while (( waited < timeout_s )); do
       printf '%s  #%s opened by a bot: nothing to narrate\n' "$(stamp)" "${pr%% *}" >>"$log"
       exit 0
     fi
+    if [[ "$(epr_mode)" == light ]] && epr_story_published "${pr%% *}"; then
+      printf '%s  #%s light mode, story already in the description: no draft\n' "$(stamp)" "${pr%% *}" >>"$log"
+      exit 0
+    fi
     printf '%s  #%s head %s: starting claude -p\n' "$(stamp)" "${pr%% *}" "${pushed_sha:0:7}" >>"$log"
     # shellcheck disable=SC2086
     if claude -p "/explain-pr:explain-pr auto $(epr_mode)" $extra_args >>"$log" 2>&1; then

@@ -38,7 +38,12 @@ lines, or where published notes would open threads that block the merge. In ligh
 - § 4 is skipped: `review.json` has `"comments": []`, and `check.py` gets `--light`;
 - the draft (§ 6) is the story alone, as the body of a pending review;
 - publishing (§ 7) is the description only. The draft is then discarded, never submitted,
-  so nothing opens a thread.
+  so nothing opens a thread;
+- once the description holds the story (between the `explain-pr` markers), there is no
+  draft: it would only repeat the description, and the hooks stay quiet. A later update of
+  the story is a publication, run by hand (`publish light`) and confirmed;
+- when you write a PR description yourself (`gh pr create`), put the story between the
+  markers: that is how the hooks know it is already there.
 
 **PRs opened by a bot** (`gh pr view N --json author -q .author.is_bot` is `true`) are not
 narrated in auto mode: their description was not written in a conversation you can read.

@@ -31,6 +31,13 @@ epr_bot_pr() {
   [[ "$(gh pr view "$1" --json author -q .author.is_bot 2>/dev/null)" == "true" ]]
 }
 
+# Light mode only needs the story in the description. Once it sits there between the
+# markers, a review draft would just repeat it, so the hooks stay quiet.
+# Usage: epr_story_published <pr number>
+epr_story_published() {
+  gh pr view "$1" --json body -q .body 2>/dev/null | grep -qF '<!-- explain-pr:start -->'
+}
+
 # Where the skill keeps body.md, review.json and last-head, outside the repository and
 # outside the plugin so a version bump does not lose it.
 epr_state_root() {
