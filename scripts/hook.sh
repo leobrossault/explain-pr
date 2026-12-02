@@ -40,6 +40,8 @@ branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || exit 0
 pr=$(gh pr view --json number,state,url -q 'select(.state == "OPEN") | "\(.number) \(.url)"' 2>/dev/null) || exit 0
 [[ -z "$pr" ]] && exit 0
 number=${pr%% *}
+epr_bot_pr "$number" && exit 0
+mode=$(epr_mode)
 
 # CLAUDE_PLUGIN_ROOT is exported to hook processes but NOT to a skill's own Bash calls,
 # so hand the resolved scripts directory to the skill rather than making it look.
@@ -51,8 +53,8 @@ scripts_dir="${CLAUDE_PLUGIN_ROOT:-}"
 
 context="explain-pr hook: branch ${branch} was pushed and PR #${number} is open. \
 ${where} \
-Run the explain-pr:explain-pr skill now with the argument \"auto\" on that PR: recompute the \
-walkthrough and the comments against the new head, replace the review draft (visible only to \
+Run the explain-pr:explain-pr skill now with the arguments \"auto ${mode}\" on that PR: recompute \
+the story (and, in full mode, the comments) against the new head, replace the review draft (visible only to \
 the current user) without asking again, publish nothing. If you are already running explain-pr \
 and this push is part of it, ignore this message."
 

@@ -181,7 +181,10 @@ def cmd_check(a):
         head_sha = git("rev-parse", a.head).strip()
         if review.get("commit_id") not in (None, head_sha):
             errors.append(f"review : commit_id {review.get('commit_id')} différent de {head_sha}")
-        if not 3 <= len(comments) <= 8:
+        if a.light:
+            if comments:
+                errors.append(f"review : {len(comments)} commentaires en mode light, attendu 0")
+        elif not 3 <= len(comments) <= 8:
             warnings.append(f"review : {len(comments)} commentaires (cible 3 à 8)")
         for i, c in enumerate(comments, 1):
             side = {"RIGHT": "R", "LEFT": "L"}.get(c.get("side", "RIGHT"))
@@ -215,6 +218,7 @@ def main():
     c.add_argument("--pr")
     c.add_argument("--body")
     c.add_argument("--review")
+    c.add_argument("--light", action="store_true", help="mode light : aucun commentaire de ligne")
     a = ap.parse_args()
     sys.exit(cmd_map(a) if a.cmd == "map" else cmd_check(a))
 

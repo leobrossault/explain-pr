@@ -6,8 +6,10 @@
 #   explain-pr-ctl off            disable for this repo (keeps the headless flag)
 #   explain-pr-ctl headless-on    also refresh after a push you make by hand
 #   explain-pr-ctl headless-off   stop that, and remove the git hook
+#   explain-pr-ctl light          the story only, in the description: no line comments
+#   explain-pr-ctl full           the story and the line comments (default)
 #
-# Both flags live in this clone's .git/config: per project, never committed, invisible to
+# The settings live in this clone's .git/config: per project, never committed, invisible to
 # collaborators.
 set -uo pipefail
 
@@ -78,10 +80,15 @@ case "${1:-status}" in
     remove_git_hook
     printf 'explain-pr: no longer refreshing after your own pushes\n'
     ;;
+  light | full)
+    git config explain-pr.mode "$1"
+    printf 'explain-pr: %s mode for %s\n' "$1" "$(git rev-parse --show-toplevel)"
+    ;;
   status)
     printf 'repo        %s\n' "$(git rev-parse --show-toplevel)"
     printf 'enabled     %s\n' "$(git config --bool --get explain-pr.enabled 2>/dev/null || echo 'false (unset)')"
     printf 'headless    %s\n' "$(git config --bool --get explain-pr.headless 2>/dev/null || echo 'false (unset)')"
+    printf 'mode        %s\n' "$(epr_mode)"
     printf 'pre-push    %s\n' "$( [[ -e "$HOOKS_DIR/pre-push" ]] && grep -ql 'explain-pr' "$HOOKS_DIR/pre-push" 2>/dev/null && echo installed || echo 'not installed' )"
     slug=$(epr_repo_slug)
     printf 'state       %s\n' "$(epr_state_root)/${slug:-<unknown repo>}"
@@ -93,7 +100,7 @@ case "${1:-status}" in
     fi
     ;;
   *)
-    sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

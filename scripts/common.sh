@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Shared helpers. Source this with an absolute path; it reads nothing from stdin.
 #
-# Two per-repository flags, both stored in the clone's own .git/config, so they are
-# per project, never committed, and invisible to collaborators:
+# Per-repository settings, stored in the clone's own .git/config, so they are per project,
+# never committed, and invisible to collaborators:
 #
 #   explain-pr.enabled    nothing happens at all unless this is true
 #   explain-pr.headless   also refresh on a manual push, without a Claude session
+#   explain-pr.mode       full (default) or light: the story only, no line comments
 #
 # Toggle them with scripts/explain-pr-ctl, or by hand:
 #   git config --bool explain-pr.enabled true
@@ -16,6 +17,18 @@ epr_enabled() {
 
 epr_headless() {
   [[ "$(git config --bool --get explain-pr.headless 2>/dev/null)" == "true" ]]
+}
+
+# "full" or "light". Anything else reads as full, so a typo never silences the comments.
+epr_mode() {
+  [[ "$(git config --get explain-pr.mode 2>/dev/null)" == "light" ]] && echo light || echo full
+}
+
+# A PR opened by a bot (Dependabot, an agent's GitHub App) already carries its own
+# description, and nobody in the conversation wrote it: nothing to narrate.
+# Usage: epr_bot_pr <pr number>
+epr_bot_pr() {
+  [[ "$(gh pr view "$1" --json author -q .author.is_bot 2>/dev/null)" == "true" ]]
 }
 
 # Where the skill keeps body.md, review.json and last-head, outside the repository and

@@ -30,7 +30,15 @@ conversation is where the intent lives, and it is the one thing the diff cannot 
 /explain-pr:explain-pr publish    # carry on to publication, still asking first
 /explain-pr:explain-pr auto       # refresh the draft without asking (what the hook sends)
 /explain-pr:explain-pr preview main   # force the base branch
+/explain-pr:explain-pr light          # the story only, no line comments
 ```
+
+**Light mode** keeps what the diff cannot tell (the intent, the choices to challenge, what
+was and was not checked) in the PR description, and posts no line comments. Use it where
+another reviewer already comments on the lines, or where published notes would open threads
+that block the merge. Pick it per repository with `explain-pr-ctl light` (back with
+`explain-pr-ctl full`), or per run with the `light` / `full` argument. PRs opened by a bot
+are never narrated by the hooks.
 
 What lands in the draft depends on the PR's size and kind, and a section with nothing
 real to say is left out. A feature gets the intent in a few lines, a reading order as deep

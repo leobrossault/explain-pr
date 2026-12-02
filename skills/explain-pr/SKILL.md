@@ -24,7 +24,25 @@ Two rules override everything else:
 
 Arguments: `preview` (default) stops at the review draft. `publish` carries on to
 publication, still asking for confirmation before anything goes out. `auto` is sent by the
-hooks: see "Auto mode" in § 6. A second argument forces the base branch.
+hooks: see "Auto mode" in § 6. `light` or `full` picks the mode (see below); without it,
+the mode is `git config explain-pr.mode`, else `full`. Any other argument forces the base
+branch.
+
+**Light mode** keeps only what the diff cannot tell: the story in the description, no line
+comments. It suits a repository where another reviewer (a CI agent) already comments on the
+lines, or where published notes would open threads that block the merge. In light mode:
+
+- the description has three sections only: **Intent** (or Symptom, Cause, Fix for a
+  `fix`), **To challenge** and **Checked**. No reading order, no "Where to look", no
+  diagram, no "Check it locally";
+- § 4 is skipped: `review.json` has `"comments": []`, and `check.py` gets `--light`;
+- the draft (§ 6) is the story alone, as the body of a pending review;
+- publishing (§ 7) is the description only. The draft is then discarded, never submitted,
+  so nothing opens a thread.
+
+**PRs opened by a bot** (`gh pr view N --json author -q .author.is_bot` is `true`) are not
+narrated in auto mode: their description was not written in a conversation you can read.
+The hooks already skip them.
 
 The hooks only act in a repository where the user opted in with
 `git config --bool explain-pr.enabled true`. A manual run is never gated: if the user types
@@ -62,8 +80,8 @@ are missing.
   or `L<n>` (old one). `anchor.sh --hash <path>` gives the hash alone.
 - `check.py map --base B --head H [--files globs…]` → per file: hash, added lines,
   lines visible on the R side.
-- `check.py check --base B --head H --repo o/r [--pr N] --body f.md --review f.json`
-  → checks every link and every comment, and prints the line of code being targeted.
+- `check.py check --base B --head H --repo o/r [--pr N] --body f.md --review f.json [--light]`
+  → checks every link and every comment (none allowed with `--light`), and prints the line of code being targeted.
 - `review.py find|draft|submit|discard --repo o/r --pr N …` → the GitHub review draft
   (PENDING): drop it, submit it as COMMENT, or delete it.
 - `hook.sh` → the PostToolUse (Bash) hook, registered by this plugin's
@@ -312,7 +330,8 @@ in their message. So, without asking anything:
    and correct it, rather than rewriting everything);
 2. `review.py find`, `discard` the existing draft if there is one, then `draft`;
 3. finish with one line: "explain-pr draft refreshed on #N (K comments, head
-   <short sha>)" and what changed in the story.
+   <short sha>)", or "(story only, head <short sha>)" in light mode, and what changed in
+   the story.
 
 If an explain-pr review has **already been published** on the PR, do not post comments
 again: prepare the description-block update and offer it, because that is a publication
@@ -326,7 +345,8 @@ fall back on a local preview summarised in the reply.
 ## 7. Publish (only after an explicit "yes")
 
 Ask for a confirmation that states exactly what will go out: "Prepend the story to the
-description of #N" and "Submit the review: K comments visible to everyone". Then:
+description of #N" and, in full mode, "Submit the review: K comments visible to everyone".
+In light mode, step 2 below is replaced by `review.py discard` on the draft. Then:
 
 1. **Description**: compose `<dir>/body-final.md` = explain-pr block + old description
    (previous block removed), then `gh pr edit N --body-file <dir>/body-final.md`.

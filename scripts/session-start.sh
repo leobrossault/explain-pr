@@ -25,6 +25,8 @@ pr=$(gh pr view --json number,state,headRefOid \
 [[ -z "$pr" ]] && exit 0
 number=${pr%% *}
 head=${pr##* }
+epr_bot_pr "$number" && exit 0
+mode=$(epr_mode)
 
 slug=$(epr_repo_slug)
 epr_head_done "$slug" "$head" && exit 0
@@ -42,8 +44,8 @@ fi
 
 context="explain-pr catch-up: branch ${branch} is on open PR #${number} and ${why} \
 Its scripts are in ${SELF_DIR}; use that path and do not look for them. \
-Run the explain-pr:explain-pr skill now with the argument \"auto\" on that PR: recompute the \
-walkthrough and the comments against the new head, replace the review draft (visible only to \
+Run the explain-pr:explain-pr skill now with the arguments \"auto ${mode}\" on that PR: recompute \
+the story (and, in full mode, the comments) against the new head, replace the review draft (visible only to \
 the current user) without asking again, publish nothing. Say in one line that you are doing it \
 because the PR moved outside Claude, then go back to whatever the user asks next. This fires \
 once per new head, so it will not repeat until the PR moves again."
