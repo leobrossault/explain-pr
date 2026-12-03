@@ -116,6 +116,11 @@ repository, never push, never comment. The review draft is a GitHub review in st
 `PENDING`: visible only to you, notifying nobody, deleted without a trace. Publishing is a
 separate step that always asks.
 
+One side effect: GitHub keeps a single pending review per person and PR, and Files changed
+adds what you type there to it. While the draft is on the PR, a reply you write in Files
+changed (to a reviewer, or an `@bot` command) is held in the draft and reaches no one.
+Reply from the Conversation tab, or discard the draft first.
+
 `hooks/hooks.json` in full, so you can read it before you install rather than after:
 
 ```json

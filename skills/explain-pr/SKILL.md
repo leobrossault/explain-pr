@@ -320,7 +320,10 @@ whether the draft is stale, so do not write `last-head` by hand and do not delet
 3. Give the user the link `https://github.com/<o/r>/pull/N/files`. The story shows up in
    the review-in-progress panel ("Finish your review" / "Review changes"), the comments
    on their lines marked *Pending*. Ask them to click one or two reading-order links to
-   confirm the anchors actually scroll.
+   confirm the anchors actually scroll. Warn them in one line that while the draft exists,
+   whatever they type in Files changed (a reply to a thread, a new comment, an `@bot`
+   command) joins the draft and is posted to nobody until the draft is submitted or
+   discarded.
 4. Corrections: edit `body.md` / `review.json`, `discard`, then `draft` again (simpler
    than editing comment by comment).
 
@@ -336,7 +339,8 @@ in their message. So, without asking anything:
 2. `review.py find`, `discard` the existing draft if there is one, then `draft`;
 3. finish with one line: "explain-pr draft refreshed on #N (K comments, head
    <short sha>)", or "(story only, head <short sha>)" in light mode, and what changed in
-   the story.
+   the story. When the PR has unresolved review threads, add that replies typed in Files
+   changed join the draft and stay unsent until it is submitted or discarded.
 
 If an explain-pr review has **already been published** on the PR, do not post comments
 again: prepare the description-block update and offer it, because that is a publication
@@ -376,3 +380,7 @@ Finish by giving the PR URL and the number of visible comments.
   medium-sized files, or warn in the label.
 - Anchors depend on the path: a later rename breaks the links. Re-run the skill after
   any push that moves files or shifts the cited lines.
+- GitHub allows one pending review per person per PR, and Files changed adds every comment
+  its author types to it. With the draft on the PR, a reply to someone else's thread is
+  silently held: no notification, no webhook, so a bot command in it never runs. The user
+  replies from the Conversation tab, or the draft is discarded first.
